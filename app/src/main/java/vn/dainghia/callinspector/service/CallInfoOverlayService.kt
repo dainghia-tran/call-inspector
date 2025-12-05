@@ -101,9 +101,7 @@ class CallInfoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwne
     ): Int {
         removeView()
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            showNotification()
-        }
+        showNotification()
 
         val phoneNumber = intent?.getStringExtra(PHONE_NUMBER_KEY) ?: ""
         lifecycle.coroutineScope.launch {

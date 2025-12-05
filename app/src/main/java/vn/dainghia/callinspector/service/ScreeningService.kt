@@ -1,11 +1,14 @@
 package vn.dainghia.callinspector.service
 
+import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telecom.Connection
+import androidx.annotation.RequiresApi
 
 class ScreeningService : CallScreeningService() {
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onScreenCall(callDetails: Call.Details) {
         val isIncoming = callDetails.callDirection == Call.Details.DIRECTION_INCOMING
 
@@ -13,14 +16,14 @@ class ScreeningService : CallScreeningService() {
             return
         }
 
+        val phoneNumber = callDetails.handle.schemeSpecificPart
+        val intent = CallInfoOverlayService.createIntent(application, phoneNumber)
+        startForegroundService(intent)
+
         when (callDetails.callerNumberVerificationStatus) {
             Connection.VERIFICATION_STATUS_FAILED -> respondToCall(callDetails, isBlocked = true)
             else -> respondToCall(callDetails, isBlocked = false)
         }
-
-        val phoneNumber = callDetails.handle.schemeSpecificPart
-        val intent = CallInfoOverlayService.createIntent(application, phoneNumber)
-        startService(intent)
     }
 
     private fun respondToCall(callDetails: Call.Details, isBlocked: Boolean) {
