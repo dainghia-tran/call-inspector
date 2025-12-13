@@ -20,8 +20,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import vn.dainghia.callinspector.data.model.TrueCallerResponse
+import vn.dainghia.callinspector.data.model.CallerInfoApiResponse
 import vn.dainghia.callinspector.ui.composable.CallerInfoCard
+import vn.dainghia.callinspector.ui.model.CallerInfo
 import vn.dainghia.callinspector.ui.screen.home.search.composable.PhoneNumberSearchBar
 import vn.dainghia.callinspector.util.applyIf
 
@@ -68,7 +69,7 @@ fun SearchPage(modifier: Modifier = Modifier, viewModel: SearchViewModel = viewM
                 when (uiState) {
                     is SearchUiState.Initial -> isSearchBarFocused = false
                     is SearchUiState.Loading -> LoadingState()
-                    is SearchUiState.Success -> SuccessState((uiState).response)
+                    is SearchUiState.Success -> SuccessState(uiState.callerInfo)
                     is SearchUiState.Error -> ErrorState(uiState.errorMessage)
                 }
             }
@@ -83,10 +84,10 @@ private fun LoadingState() {
 
 @Composable
 private fun SuccessState(
-    trueCallerResponse: TrueCallerResponse,
+    callerInfo: CallerInfo,
     modifier: Modifier = Modifier
 ) {
-    CallerInfoCard(trueCallerResponse, modifier = modifier)
+    CallerInfoCard(callerInfo, modifier = modifier)
 }
 
 @Composable

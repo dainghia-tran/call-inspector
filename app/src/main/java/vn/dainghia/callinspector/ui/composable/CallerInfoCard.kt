@@ -29,15 +29,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.dainghia.callinspector.R
-import vn.dainghia.callinspector.data.model.Address
-import vn.dainghia.callinspector.data.model.PhoneInfo
-import vn.dainghia.callinspector.data.model.TrueCallerResponse
+import vn.dainghia.callinspector.ui.model.CallerInfo
 import vn.dainghia.callinspector.ui.theme.CallInspectorTheme
 import vn.dainghia.callinspector.util.CountryCodeUtil
 
 @Composable
 fun CallerInfoCard(
-    trueCallerResponse: TrueCallerResponse,
+    callerInfo: CallerInfo,
     modifier: Modifier = Modifier,
     onCloseClick: (() -> Unit)? = null,
     onDrag: (Offset) -> Unit = {}
@@ -59,37 +57,26 @@ fun CallerInfoCard(
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CircleName(name = trueCallerResponse.name)
-                Column(
+                CircleName(name = callerInfo.name)
+                val displayName = callerInfo.name.ifBlank {
+                    stringResource(R.string.unknown)
+                }
+                Text(
+                    displayName,
                     modifier = Modifier
                         .padding(start = 8.dp)
-                        .weight(1f)
-                ) {
-                    val displayName = trueCallerResponse.name.ifBlank {
-                        stringResource(R.string.unknown)
-                    }
-                    Text(
-                        displayName,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                    Text(
-                        trueCallerResponse.phones.first().countryCode,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-                if (trueCallerResponse.isFraud) {
-                    FraudWarning()
-                }
+                        .weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
                 if (onCloseClick != null) {
                     CloseButton(onCloseClick)
                 }
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            Address(trueCallerResponse.addresses)
             PhoneInformation(
-                trueCallerResponse.phones,
+                callerInfo.phoneNumber,
+                callerInfo.provider,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
@@ -98,25 +85,18 @@ fun CallerInfoCard(
 
 @Composable
 private fun FraudWarning(modifier: Modifier = Modifier) {
-    Row(
+    Box(
         modifier = modifier
             .background(
                 MaterialTheme.colorScheme.error,
                 shape = RoundedCornerShape(size = 12.dp)
             )
             .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             Icons.Default.Warning,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onError
-        )
-        Text(
-            stringResource(R.string.fraud),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onError
         )
     }
 }
@@ -170,85 +150,32 @@ private fun CircleName(name: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Address(addresses: List<Address>, modifier: Modifier = Modifier) {
-    Text(
-        stringResource(R.string.address),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSecondary
-    )
-    addresses.forEach { address ->
-        val countryName = CountryCodeUtil.getCountryName(address.countryCode) ?: address.countryCode
-        Text(
-            text = listOfNotNull(address.area, address.city, countryName)
-                .joinToString(", "),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = modifier.padding(top = 4.dp),
-            color = MaterialTheme.colorScheme.primaryContainer
-        )
-    }
-}
-
-@Composable
-private fun PhoneInformation(phones: List<PhoneInfo>, modifier: Modifier = Modifier) {
+private fun PhoneInformation(phoneNumber: String, provider: String, modifier: Modifier = Modifier) {
     Text(
         stringResource(R.string.phone),
         modifier = modifier,
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSecondary
     )
-    phones.forEach { phone ->
-        Text(
-            text = phone.countryCode,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 2.dp),
-            color = MaterialTheme.colorScheme.primaryContainer
-        )
-        Text(
-            text = buildString {
-                if (phone.carrier.isNotBlank())
-                    append("${phone.carrier} - ")
-                append(phone.nationalFormat)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 4.dp),
-            color = MaterialTheme.colorScheme.primaryContainer
-        )
-    }
+    Text(
+        text = "$phoneNumber (${provider})",
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 4.dp),
+        color = MaterialTheme.colorScheme.primaryContainer
+    )
 }
 
 @Preview(uiMode = UI_MODE_NIGHT_NO)
 @Preview(uiMode = UI_MODE_NIGHT_YES)
 @Composable
 private fun CallerInfoCardPreview() {
-    val response = TrueCallerResponse(
-        id = "id",
-        name = "Random Name",
-        score = 0.3f,
-        access = "access",
-        phones = listOf(
-            PhoneInfo(
-                e164Format = "+84123456789",
-                numberType = "MOBILE",
-                nationalFormat = "0123456789",
-                dialingCode = 84,
-                countryCode = "VN",
-                carrier = "Mobifone",
-                type = "openPhone"
-            )
-        ),
-        addresses = listOf(
-            Address(
-                area = "Saigon",
-                city = "Ho Chi Minh City",
-                countryCode = "VN",
-                timeZone = "+07:00",
-                type = "address"
-            )
-        ),
-        isFraud = true
+    val callerInfo = CallerInfo(
+        name = "John Doe",
+        phoneNumber = "+1 234 567 890",
+        provider = "Verizon"
     )
 
     CallInspectorTheme {
-        CallerInfoCard(response, onCloseClick = {})
+        CallerInfoCard(callerInfo, onCloseClick = {})
     }
 }

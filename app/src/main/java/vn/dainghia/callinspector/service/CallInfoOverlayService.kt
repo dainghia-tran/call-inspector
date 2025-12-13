@@ -36,10 +36,11 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import vn.dainghia.callinspector.R
-import vn.dainghia.callinspector.data.model.TrueCallerResponse
+import vn.dainghia.callinspector.data.model.CallerInfoApiResponse
 import vn.dainghia.callinspector.data.repository.AppConfigRepository
-import vn.dainghia.callinspector.data.repository.TrueCallerRepository
+import vn.dainghia.callinspector.data.repository.CallerInfoRepository
 import vn.dainghia.callinspector.ui.composable.CallerInfoCard
+import vn.dainghia.callinspector.ui.model.CallerInfo
 import vn.dainghia.callinspector.ui.theme.CallInspectorTheme
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -51,7 +52,7 @@ class CallInfoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwne
     lateinit var appConfigRepository: AppConfigRepository
 
     @Inject
-    lateinit var trueCallerRepository: TrueCallerRepository
+    lateinit var callerInfoRepository: CallerInfoRepository
 
     private val windowManager: WindowManager by lazy {
         applicationContext.getSystemService(WINDOW_SERVICE) as WindowManager
@@ -110,7 +111,7 @@ class CallInfoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwne
                 return@launch
             }
 
-            trueCallerRepository.searchCallerInfo(phoneNumber)
+            callerInfoRepository.searchCallerInfo(phoneNumber)
                 .onSuccess(::showInfoCard)
                 .onFailure { stopSelf() }
         }
@@ -118,7 +119,7 @@ class CallInfoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwne
         return START_REDELIVER_INTENT
     }
 
-    private fun showInfoCard(trueCallerResponse: TrueCallerResponse) {
+    private fun showInfoCard(callerInfoApiResponse: CallerInfo) {
         @Suppress("DEPRECATION")
         val params = WindowManager.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -136,7 +137,7 @@ class CallInfoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwne
             setContent {
                 CallInspectorTheme {
                     CallerInfoCard(
-                        trueCallerResponse,
+                        callerInfoApiResponse,
                         onCloseClick = { stopSelf() },
                         modifier = Modifier.padding(horizontal = 16.dp)
                     ) { dragAmount ->

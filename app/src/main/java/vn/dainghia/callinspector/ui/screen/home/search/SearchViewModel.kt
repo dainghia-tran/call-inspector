@@ -7,12 +7,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import vn.dainghia.callinspector.data.repository.TrueCallerRepository
+import vn.dainghia.callinspector.data.repository.CallerInfoRepository
 import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val trueCallerRepository: TrueCallerRepository
+    private val callerInfoRepository: CallerInfoRepository
 ) : ViewModel() {
 
     private val mutableUiStateFlow: MutableStateFlow<SearchUiState> =
@@ -22,7 +22,7 @@ class SearchViewModel @Inject constructor(
     fun search(phoneNumber: String) {
         viewModelScope.launch {
             mutableUiStateFlow.value = SearchUiState.Loading
-            trueCallerRepository.searchCallerInfo(phoneNumber).fold(
+            callerInfoRepository.searchCallerInfo(phoneNumber).fold(
                 onSuccess = {
                     mutableUiStateFlow.value = SearchUiState.Success(it)
                 },
