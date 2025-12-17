@@ -28,7 +28,6 @@ object HttpClientModule {
         return HttpClient(CIO) {
             defaultRequest {
                 url(BuildConfig.BASE_URL)
-                header("Host", BuildConfig.HOST)
             }
             install(ContentNegotiation) {
                 json(Json {
