@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import vn.dainghia.callinspector.R
 import vn.dainghia.callinspector.ui.model.CallerInfo
 import vn.dainghia.callinspector.ui.theme.CallInspectorTheme
-import vn.dainghia.callinspector.util.CountryCodeUtil
 
 @Composable
 fun CallerInfoCard(
@@ -80,24 +79,6 @@ fun CallerInfoCard(
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
-    }
-}
-
-@Composable
-private fun FraudWarning(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .background(
-                MaterialTheme.colorScheme.error,
-                shape = RoundedCornerShape(size = 12.dp)
-            )
-            .padding(8.dp),
-    ) {
-        Icon(
-            Icons.Default.Warning,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onError
-        )
     }
 }
 
