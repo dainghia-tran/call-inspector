@@ -20,9 +20,17 @@ class ScreeningService : CallScreeningService() {
         val intent = CallInfoOverlayService.createIntent(application, phoneNumber)
         startForegroundService(intent)
 
-        when (callDetails.callerNumberVerificationStatus) {
-            Connection.VERIFICATION_STATUS_FAILED -> respondToCall(callDetails, isBlocked = true)
-            else -> respondToCall(callDetails, isBlocked = false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            when (callDetails.callerNumberVerificationStatus) {
+                Connection.VERIFICATION_STATUS_FAILED -> respondToCall(
+                    callDetails,
+                    isBlocked = true
+                )
+
+                else -> respondToCall(callDetails, isBlocked = false)
+            }
+        } else {
+            respondToCall(callDetails, isBlocked = false)
         }
     }
 
