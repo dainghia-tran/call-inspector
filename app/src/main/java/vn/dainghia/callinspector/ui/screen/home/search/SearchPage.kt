@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import vn.dainghia.callinspector.data.model.CallerInfoApiResponse
 import vn.dainghia.callinspector.ui.composable.CallerInfoCard
 import vn.dainghia.callinspector.ui.model.CallerInfo
 import vn.dainghia.callinspector.ui.screen.home.search.composable.PhoneNumberSearchBar

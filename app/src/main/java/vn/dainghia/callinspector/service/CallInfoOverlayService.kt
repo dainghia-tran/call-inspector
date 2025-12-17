@@ -36,7 +36,6 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import vn.dainghia.callinspector.R
-import vn.dainghia.callinspector.data.model.CallerInfoApiResponse
 import vn.dainghia.callinspector.data.repository.AppConfigRepository
 import vn.dainghia.callinspector.data.repository.CallerInfoRepository
 import vn.dainghia.callinspector.ui.composable.CallerInfoCard
