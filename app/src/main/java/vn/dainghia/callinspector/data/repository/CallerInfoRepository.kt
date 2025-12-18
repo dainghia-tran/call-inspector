@@ -7,21 +7,29 @@ import vn.dainghia.callinspector.data.service.CallerInfoService
 import vn.dainghia.callinspector.ui.model.CallerInfo
 import javax.inject.Inject
 
-class CallerInfoRepository @Inject constructor(private val service: CallerInfoService) {
+class CallerInfoRepository @Inject constructor(
+    private val service: CallerInfoService,
+    private val appConfigRepository: AppConfigRepository
+) {
 
     suspend fun searchCallerInfo(phoneNumber: String): Result<CallerInfo> {
-        val response = service.searchCallerInfo(phoneNumber)
+        val response = service.searchCallerInfo(
+            phoneNumber,
+            appConfigRepository.getDeviceId(),
+            appConfigRepository.getHash()
+        )
         if (response.status.isSuccess()) {
             val apiResponse: CallerInfoApiResponse = response.body()
             return Result.success(apiResponse.toCallerInfo())
         }
+
         return Result.failure(Exception(response.status.description))
     }
 
     private fun CallerInfoApiResponse.toCallerInfo(): CallerInfo = CallerInfo(
-        name = data.label.extractValue(),
-        phoneNumber = data.phone.extractValue(),
-        provider = data.provider.extractValue()
+        name = data.info.label,
+        phoneNumber = data.info.phone,
+        provider = data.info.provider.name
     )
 
     /**

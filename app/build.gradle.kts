@@ -25,7 +25,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "BASE_URL", "\"https://sorac.vn/sorac/apiopen/\"")
+        buildConfigField("String", "BASE_URL", "\"https://sorac.vn/sorac/\"")
     }
 
     buildTypes {
