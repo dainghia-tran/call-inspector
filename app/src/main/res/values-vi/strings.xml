@@ -5,6 +5,7 @@
     <string name="settings">Cài đặt</string>
     <string name="search_phone_number_hint">Tìm kiếm số điện thoại</string>
     <string name="unknown">Không xác định</string>
+    <string name="spam">Làm phiền</string>
     <string name="phone">Điện thoại</string>
     <string name="show_caller_information">Hiển thị thông tin người gọi</string>
     <string name="show_caller_information_description">Bật cài đặt này để hiển thị lớp phủ thông tin người gọi cho cuộc gọi đến</string>

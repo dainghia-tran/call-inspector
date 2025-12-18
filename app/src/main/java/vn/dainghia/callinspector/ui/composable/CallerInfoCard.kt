@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,17 +57,30 @@ fun CallerInfoCard(
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircleName(name = callerInfo.name)
-                val displayName = callerInfo.name.ifBlank {
-                    stringResource(R.string.unknown)
-                }
-                Text(
-                    displayName,
+                Column(
                     modifier = Modifier
                         .padding(start = 8.dp)
-                        .weight(1f),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                        .weight(1f)
+                ) {
+                    val displayName = callerInfo.name.ifBlank {
+                        stringResource(R.string.unknown)
+                    }
+                    Text(
+                        displayName,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                    if (callerInfo.categoryText?.isNotBlank() == true) {
+                        Text(
+                            callerInfo.categoryText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+                if (callerInfo.isSpam) {
+                    SpamWarning()
+                }
                 if (onCloseClick != null) {
                     CloseButton(onCloseClick)
                 }
@@ -78,6 +92,31 @@ fun CallerInfoCard(
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
+    }
+}
+
+@Composable
+private fun SpamWarning(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .background(
+                MaterialTheme.colorScheme.error,
+                shape = RoundedCornerShape(size = 12.dp)
+            )
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            Icons.Default.Warning,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onError
+        )
+        Text(
+            stringResource(R.string.spam),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onError
+        )
     }
 }
 
@@ -152,7 +191,9 @@ private fun CallerInfoCardPreview() {
     val callerInfo = CallerInfo(
         name = "John Doe",
         phoneNumber = "+1 234 567 890",
-        provider = "Verizon"
+        provider = "Verizon",
+        categoryText = "Telemarketer",
+        isSpam = true
     )
 
     CallInspectorTheme {
