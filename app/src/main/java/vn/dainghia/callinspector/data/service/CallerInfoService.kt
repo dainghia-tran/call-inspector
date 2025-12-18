@@ -28,4 +28,11 @@ class CallerInfoService @Inject constructor(private val httpClient: HttpClient) 
                 })
             )
         }
+
+    suspend fun searchCallerInfoBackup(phoneNumber: String): HttpResponse =
+        httpClient.get("apiopen/searchphone") {
+            url {
+                parameter("num", phoneNumber)
+            }
+        }
 }
